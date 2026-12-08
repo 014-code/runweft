@@ -1,0 +1,12 @@
+{
+  "win32-x64": {
+    "url": "https://static18.yingsaidata.com/aigv/uploads/desktop-dependencies/v1/win32-x64/272f3842d30909c79460ef370e5bf44d4f130ba79ceb76f981820e595a81ed98.zip",
+    "bytes": 129412256,
+    "sha256": "272f3842d30909c79460ef370e5bf44d4f130ba79ceb76f981820e595a81ed98"
+  },
+  "darwin-arm64": {
+    "url": "https://static18.yingsaidata.com/aigv/uploads/desktop-dependencies/v1/darwin-arm64/6a0f860011a83123f9765339c3e5b94ae2ffa0c2810d38ceb8b116a93e22ac68.tar.gz",
+    "bytes": 100492790,
+    "sha256": "6a0f860011a83123f9765339c3e5b94ae2ffa0c2810d38ceb8b116a93e22ac68"
+  }
+}

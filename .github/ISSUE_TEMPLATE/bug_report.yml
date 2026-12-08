@@ -1,0 +1,33 @@
+name: Bug report / 问题反馈 / 不具合
+description: Report reproducible behavior with a small, sanitized example.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "English, 中文 and 日本語 are welcome. Do not include API keys, authorization headers or session databases."
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior / 预期与实际
+      description: What were you trying to do, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction / 最小复现
+      description: Include commands, minimal input and the first relevant error. Remove private data.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: OS and architecture, Node/npm versions, Runweft commit/version, terminal, provider/model/protocol (no key).
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and limits / 证据与边界
+      description: Sanitized log excerpt, original operation status, checks run, screenshots if relevant. Say what remains unknown.

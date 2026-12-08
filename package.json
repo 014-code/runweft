@@ -1,0 +1,54 @@
+{
+  "name": "runweft",
+  "version": "0.4.0",
+  "private": true,
+  "description": "A standalone terminal agent harness with user-configured model API keys",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "bin": {
+    "runweft": "dist/cli/main.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README*.md",
+    "CONTRIBUTING*.md",
+    "THIRD_PARTY_NOTICES.md",
+    "docs",
+    "examples",
+    "vendor",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "start": "node dist/cli/main.js",
+    "prepack": "npm run build && node scripts/bundle-runtimes.mjs"
+  },
+  "dependencies": {
+    "@earendil-works/pi-tui": "1.8.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "yaml": "2.9.1",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.2",
+    "@xterm/headless": "5.5.0",
+    "typescript": "5.9.3"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/014-code/runweft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/014-code/runweft/issues"
+  },
+  "homepage": "https://github.com/014-code/runweft#readme"
+}

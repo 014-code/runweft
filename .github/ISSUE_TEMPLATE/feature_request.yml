@@ -1,0 +1,26 @@
+name: Capability proposal / 能力建议 / 機能提案
+description: Describe a concrete user workflow and a focused capability.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: "English, 中文 and 日本語 are welcome. Start with the task someone needs to complete."
+  - type: textarea
+    id: workflow
+    attributes:
+      label: User workflow / 使用场景
+      description: Who needs this, what do they enter, and what should they receive?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior / 建议行为
+      description: Explain the smallest useful flow, affected modules and how it could be verified.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Existing options and tradeoffs / 现有方案与取舍
+      description: Could a Skill, MCP server or existing tool already handle the task? What is missing?

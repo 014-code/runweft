@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "version": "0.3.0",
+  "platforms": {
+    "darwin-arm64": {
+      "url": "https://static18.yingsaidata.com/aigv/uploads/desktop-dependencies/v1/darwin-arm64/de962e3bab97be1645c9577c1f7643e12692c0eb7eda10c44da4e1ea7e965e63.tar.gz",
+      "bytes": 56624021,
+      "sha256": "de962e3bab97be1645c9577c1f7643e12692c0eb7eda10c44da4e1ea7e965e63",
+      "supplierSha256": "0cdd366af4ed45df1963a0aa1af723e069359f7b120bb4d03bcc07049ed190cd"
+    },
+    "win32-x64": {
+      "url": "https://static18.yingsaidata.com/aigv/uploads/desktop-dependencies/v1/win32-x64/062367a01fbc0ab2d462aeab3b2fef5e054569f1b0d9010d2b6c7f957ebe9494.tar.gz",
+      "bytes": 56262066,
+      "sha256": "062367a01fbc0ab2d462aeab3b2fef5e054569f1b0d9010d2b6c7f957ebe9494",
+      "supplierSha256": "f5fbea34bbe56bd7a5907678f9357fa3891ab7c5e073fe85e08f8d216f4bf9dd"
+    }
+  }
+}

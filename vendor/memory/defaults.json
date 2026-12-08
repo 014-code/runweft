@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "credentials": {
+    "env_file": "",
+    "api_key_env": "UNUSED_PROTECTED_KEY"
+  },
+  "storage": {
+    "data_dir": "managed-by-client-binding",
+    "collection_name": "memories_v2"
+  },
+  "tasks": {
+    "extraction": {
+      "instructions_file": "extraction.md"
+    },
+    "retrieval_planning": {
+      "prompt_file": "retrieval.md"
+    },
+    "organization": {
+      "prompt_file": "organization.md"
+    },
+    "verification": {
+      "prompt_file": "verification.md"
+    }
+  },
+  "policy": {
+    "profile_slots": [
+      {
+        "key": "response.language",
+        "scope": "personal",
+        "cardinality": "single",
+        "applies_to": "all"
+      },
+      {
+        "key": "response.detail",
+        "scope": "personal",
+        "cardinality": "single",
+        "applies_to": "all"
+      },
+      {
+        "key": "coding.preferred_language",
+        "scope": "personal",
+        "cardinality": "single",
+        "applies_to": "coding"
+      },
+      {
+        "key": "project.runtime",
+        "scope": "project",
+        "cardinality": "multiple",
+        "applies_to": "project"
+      },
+      {
+        "key": "project.conventions",
+        "scope": "project",
+        "cardinality": "multiple",
+        "applies_to": "project"
+      },
+      {
+        "key": "response.verbosity",
+        "scope": "personal",
+        "cardinality": "single",
+        "applies_to": "all"
+      }
+    ],
+    "conservative": {
+      "min_preference_turns": 3
+    },
+    "history_compatibility": "preserve"
+  },
+  "retrieval": {
+    "max_generated_queries": 2,
+    "top_k_per_query": 8,
+    "max_context_items": 8,
+    "context_token_budget": 1600
+  },
+  "runtime": {
+    "request_timeout_seconds": 45,
+    "total_timeout_seconds": 240,
+    "lock_wait_seconds": 10
+  }
+}

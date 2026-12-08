@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.runweft/
+.local/
+*.sqlite3*
+*.log
+*.tgz
+vendor/archives/
+vendor/bundled-runtime-lock.json
+__pycache__/
+*.pyc
+examples/report-demo/output/
