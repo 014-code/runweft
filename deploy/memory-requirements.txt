@@ -1,0 +1,5 @@
+# Same primary SDK versions as vendor/memory/requirements-*.lock.json.
+# Linux wheels are platform-specific; freeze the resolved venv during deployment.
+mem0ai==2.2.1
+qdrant-client==1.20.0
+portalocker==3.2.0

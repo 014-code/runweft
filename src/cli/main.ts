@@ -21,9 +21,12 @@ const help = `Runweft — standalone terminal agent harness
   runweft sessions                  List saved sessions (no API key required)
   runweft sessions rename ID NAME | export ID FILE | import FILE | delete ID
   runweft memories list | forget ID
+  runweft serve                    Start the personal agent server (Docker required)
+  runweft server-backup SOURCE DESTINATION | server-restore SOURCE DESTINATION
   runweft permissions show | set FILE.json
 
 Options: --cwd PATH, --session ID, --new-task, --prompt-file PATH, --attach FILE (repeatable), --no-memory, --json, --help, --version
+Serve options: --port NUMBER, --address HOST, --server-home PATH, --rotate-token
 Configuration: RUNWEFT_API_KEY, RUNWEFT_BASE_URL, RUNWEFT_MODEL
 Optional config: ~/.runweft/config.json (or RUNWEFT_HOME/config.json)
 Windows programs execute in a private LPAC/Job; macOS follows current-user execution. No login or business backend is used.
@@ -33,11 +36,24 @@ async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     cwd: { type: 'string' }, session: { type: 'string' }, 'prompt-file': { type: 'string' },
     attach: { type: 'string', multiple: true }, 'no-memory': { type: 'boolean' },
-    json: { type: 'boolean' }, continue: { type: 'boolean' }, recover: { type: 'boolean' }, 'new-task': { type: 'boolean' }, help: { type: 'boolean' }, version: { type: 'boolean' }
+    json: { type: 'boolean' }, continue: { type: 'boolean' }, recover: { type: 'boolean' }, 'new-task': { type: 'boolean' }, help: { type: 'boolean' }, version: { type: 'boolean' },
+    port: { type: 'string' }, address: { type: 'string' }, 'server-home': { type: 'string' }, 'rotate-token': { type: 'boolean' }
   } })
   if (values.help) { console.log(help); return }
   if (values.version) { console.log('0.4.0'); return }
   const command = positionals[0]
+  if (command === 'serve') {
+    const port = Number(values.port ?? 8787)
+    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid server port')
+    const { serve } = await import('../server/main.ts')
+    await serve({ root: values['server-home'], port, address: values.address, rotate: values['rotate-token'] }); return
+  }
+  if (command === 'server-backup' || command === 'server-restore') {
+    if (positionals.length !== 3) throw new Error(`Usage: runweft ${command} SOURCE DESTINATION`)
+    const { backupServer, restoreServer } = await import('../server/backup.ts')
+    console.log(JSON.stringify(await (command === 'server-backup' ? backupServer : restoreServer)(positionals[1]!, positionals[2]!)))
+    return
+  }
   if (await management(positionals, values.cwd ?? process.cwd())) return
   if (command && !['run', 'resume'].includes(command)) throw new Error(`Unknown command: ${command}\n${help}`)
   const config = await loadConfig()

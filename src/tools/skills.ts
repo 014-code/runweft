@@ -11,7 +11,8 @@ import type { ToolContext } from '../contracts.ts'
 export const skillScope = (context: Pick<ToolContext, 'sessionId' | 'taskId'>) => context.taskId ? `${context.sessionId}:${context.taskId}` : 'host'
 
 // File-first catalog and one managed installation root; no marketplace/account.
-export async function registerSkills(registry: Registry, directories: string[], options: { managedRoot?: string; execution?: ManagedExecution; home?: string } = {}) {
+export type SkillExecutor = Pick<ManagedExecution, 'run' | 'inspect' | 'resolveSkills'>
+export async function registerSkills(registry: Registry, directories: string[], options: { managedRoot?: string; execution?: SkillExecutor; home?: string } = {}) {
   const catalog = new SkillCatalog(directories, options.managedRoot, registry.policy)
   await catalog.refresh()
   registry.skillCatalog = catalog
@@ -46,7 +47,8 @@ export async function registerSkills(registry: Registry, directories: string[], 
     async (args, context) => {
       const script = `@skill/${args.name}/${relativeFile(args.script)}`
       const argv = args.runtime === 'python' ? ['-c', 'import sys,runpy,os;p=sys.argv.pop(1);sys.path.insert(0,os.path.dirname(p));sys.argv[0]=p;runpy.run_path(p,run_name="__main__")', script, ...args.args] : [script, ...args.args]
-      const program = { ...args, program: args.runtime, args: argv, skills: [args.name] }
+      const { name, script: _script, runtime, ...executionArgs } = args
+      const program = { ...executionArgs, program: runtime, args: argv, skills: [name] }
       try { registry.policy?.authorize({ name: 'exec', effect: 'write' } as any, program, context) }
       catch (error) { throw new ToolPreconditionError(String(error)) }
       return execution.run(program, context)

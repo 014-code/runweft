@@ -17,7 +17,7 @@ import { MemoryStore, declinesMemory } from '../memory.ts'
 import { registerMemory } from '../tools/memory.ts'
 
 export class Agent {
-  readonly options: { store: Store; provider: Provider; registry: Registry; contextBytes?: number; memory?: boolean; emit?(event: Event): void }
+  readonly options: { store: Store; provider: Provider; registry: Registry; contextBytes?: number; memory?: boolean; emit?(event: Event): void; onTaskSelected?(task: Task): void }
   readonly ledger: Ledger
   readonly jobs: ReturnType<typeof registerJobs>
   readonly ownedTasks = new Set<string>()
@@ -70,6 +70,7 @@ export class Agent {
         task = store.transaction(() => {
           const created = store.task(sessionId, prompt!)
           ledger.initialize(created.id, created.prompt)
+          this.options.onTaskSelected?.(created)
           return created
         })
       }
@@ -77,6 +78,7 @@ export class Agent {
       if (mode.noMemory || this.options.memory === false || declinesMemory(prompt ?? '')) ledger.append(task.id, 'memory_policy', { disabled: true })
       this.ownedTasks.add(task.id)
       store.transaction(() => {
+        this.options.onTaskSelected?.(task!)
         if (prompt?.trim()) {
           store.message(sessionId, task!.id, { role: 'user', content: prompt, media: mode.attachments })
           if (task!.id === previous?.id) ledger.supplement(task!.id, prompt)

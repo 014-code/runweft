@@ -12,4 +12,11 @@ vendor/archives/
 vendor/bundled-runtime-lock.json
 __pycache__/
 *.pyc
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/*.apk
+apps/mobile/*.aab
+apps/mobile/google-services.json
+apps/mobile/GoogleService-Info.plist
 examples/report-demo/output/

@@ -82,3 +82,27 @@ The current execution contract in `src/execution/contract.ts` carries step requi
 The diagram text and geometry live in [`scripts/generate-docs-assets.mjs`](../scripts/generate-docs-assets.mjs). Running it generates self-contained HTML with inline SVG. The neighboring `.svg` exports are the README assets; keep them synchronized when editing the source. [Artwork notes](assets/README.md) describe design sources, typography, logo sources and the export format.
 
 The compact diagram merges related capabilities; the complete diagram expands them. Both intentionally omit account systems, billing, desktop UI and business-specific services because those are not part of this standalone harness.
+
+
+## Personal-service host
+
+`src/server/host.ts` binds the same Agent to a personal-service workspace and
+Docker executor. `service.ts` owns durable admission and serial task lifecycle;
+`http.ts` exposes authenticated HTTP and SSE. `apps/mobile/` is a native client,
+not a second Agent decision loop. The service and CLI keep separate data homes.
+
+| Module | Responsibility |
+| --- | --- |
+| `src/server/docker.ts` | Isolated command execution and original-operation inspection. |
+| `src/server/live.ts`, `presentation.ts` | Transient model/log streams and projections of committed events. |
+| `src/server/deliveries.ts` | Hash-bound approval and immutable file snapshots. |
+| `src/server/reminders.ts`, `todos.ts`, `calendar.ts` | Personal planning and confirmed native device receipts. |
+| `src/server/push.ts` | Device registrations, committed-event push outbox, tickets and provider receipts. |
+| `src/server/memory-view.ts` | Read existing SDK owner/project facts without model calls. |
+| `src/server/speech.ts`, `deploy/transcribe.py` | Bounded native recordings transcribed in temporary offline CPU containers. |
+| `src/server/backup.ts` | Cold backup and restore of the complete service data home. |
+
+Memory changes remain sourced Agent operations, not direct edits from the phone.
+Push tickets, provider handoff and human read state are separate facts. Command
+containers do not hold model keys or a Docker socket; MCP servers retain their
+own configured execution authority. See [server setup](personal-agent.md).

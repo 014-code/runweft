@@ -1,40 +1,33 @@
-<p align="center">
-  <img src="docs/assets/runweft-banner.svg" alt="Runweft — Bring your key. Keep the thread." width="100%">
-</p>
+<p align="center"><img src="docs/assets/runweft-banner.svg" alt="Runweft" width="100%"></p>
 
-<p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
-</p>
-
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-245bd6" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Node.js-24.12%2B-43853d?logo=nodedotjs&amp;logoColor=white" alt="Node.js 24.12+">
-  <img src="https://img.shields.io/badge/version-0.4.0-64748b" alt="Version 0.4.0">
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
 # Runweft
 
-**开源终端 Agent Harness。使用自己的模型 Key，在本机持续管理任务、上下文与执行。**
+**把任务交给自己的 Agent，在终端工作，在手机上继续。**
 
-通过流式终端、JSON CLI 或 TypeScript API 使用。Runweft 将请求推进为工具调用，查看真实结果、修正失败，再独立核对最终交付。无需产品账号或应用后端；推理请求发往用户配置的供应商。
+Runweft 是开源、可自托管的个人 Agent。配置自己的模型 API Key，通过终端或手机客户端交办任务：处理文件、运行脚本、合成视频、管理待办与提醒。个人服务常驻运行，关闭手机客户端后任务继续，执行记录和文件保存在自己的机器上。
 
-- **持续推进：** 目标、用户补充、上下文压缩和来源引用保持关联。
-- **可恢复执行：** 持久调用意图、进程监督、产物版本和原操作查询，不盲目重放未知写入。
-- **可扩展工具：** 文件、命令、受管 Python/Node 环境、本地 Skill、MCP 和 Mem0/Qdrant 语义记忆。
+## 能做什么
 
-## 看一次真实运行
+- **真实执行与交付**：文件、命令和媒体处理，展示工具参数、运行日志与实际结果，确认后下载或分享文件。
+- **持续任务**：保存目标、上下文、调用意图和观察，支持停止、继续及重启后的原任务核对；未知写入不会被盲目重放。
+- **手机交办**：流式对话、附件、可折叠执行历史、通知中心、深浅色主题，录音转写后先进入可编辑草稿。
+- **个人事项**：跨会话待办、北京时间提醒、简单定时任务，经你确认和本机授权后操作手机系统日历。
+- **长期记忆**：跨会话召回，在手机查看记忆及来源，通过对话更正或遗忘。
+- **扩展能力**：本地 Skill、MCP 和 OpenAI-compatible 模型接口，复用同一个 Agent 内核。
 
-真实 CLI 任务：读取 CSV，遇到脚本报错后修正调用，生成并验证报告：**3 项，总计 240**。
+## 看它执行
 
-<img src="docs/assets/terminal-report-demo.png" alt="Runweft 真实 CLI 记录：修正失败的脚本调用，读取和注册报告，最终确认 3 项、总计 240。" width="100%">
+一次真实终端任务：读取 CSV，修正失败的脚本调用，检查并交付报告，得到 **3 条记录、合计 240**。
 
-[复现任务](examples/report-demo) · [原始终端文本](examples/report-demo/terminal.txt)
+<img src="docs/assets/terminal-report-demo.png" alt="真实 CLI 输出：读取数据、修正脚本错误、验证并交付报告" width="100%">
 
-<sub>来自真实模型驱动的 Windows 任务；将实际 CLI 输出回放到 xterm.js 后截图，未改写模型说明或结果。</sub>
+[运行这个示例](examples/report-demo) · [原始终端输出](examples/report-demo/terminal.txt)
 
 ## 快速开始
 
-需要 **Node.js 24.12+ 和 npm**，从源码安装：
+需要 Node.js **24.12+**。
 
 ```sh
 git clone https://github.com/014-code/runweft.git
@@ -43,62 +36,74 @@ npm ci
 npm run build
 ```
 
-配置自己的 Key，然后启动终端：
+### 在终端使用
 
 ```powershell
-# PowerShell
 $env:RUNWEFT_API_KEY = 'your-api-key'
-# 使用其他供应商或模型时可选：
 $env:RUNWEFT_BASE_URL = 'https://your-provider.example/v1'
 $env:RUNWEFT_MODEL = 'your-model'
 node dist/cli/main.js
 ```
 
-<details>
-<summary>macOS Shell</summary>
-
 ```sh
-export RUNWEFT_API_KEY='your-api-key'
-export RUNWEFT_BASE_URL='https://your-provider.example/v1' # 可选
-export RUNWEFT_MODEL='your-model'                        # 可选
-node dist/cli/main.js
-```
-
-</details>
-
-默认使用 OpenAI 端点和 `gpt-4.1-mini`。供应商不支持默认向量模型时可使用 `--no-memory`。首次原生执行自动准备固定哈希资源，后续校验并复用本地文件。暂未发布公共 npm 包。
-
-```sh
-node dist/cli/main.js run "检查当前目录，生成 summary.md" --cwd ./my-project
 node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js resume SESSION_ID --continue
-node dist/cli/main.js resume SESSION_ID --recover
 ```
 
-Enter 提交，Ctrl+C 停止当前工作。`--recover` 核查原操作的未知影响，不重新提交原操作。[配置、会话、API 与工具契约 →](docs/usage.md)
+Enter 提交，Ctrl+C 停止。供应商不支持默认向量模型时，可先用 `--no-memory`。[完整配置与 CLI 用法](docs/usage.md)
 
-## 项目架构
+### 作为个人服务使用
 
-<img src="docs/assets/architecture-full-zh-CN.svg" alt="Runweft 完整架构：共享任务核心，模型、工具和记忆适配器，受管执行与持久状态。" width="100%">
+在 Linux 主机上准备 Docker，配置模型后启动：
 
-[完整架构图](docs/assets/architecture-full-zh-CN.svg) · [简版总览](docs/assets/architecture-zh-CN.svg) · [源码架构说明](docs/architecture.md)
+```sh
+docker build -t runweft-worker:local -f deploy/worker.Dockerfile deploy
+export RUNWEFT_API_KEY='your-api-key'
+export RUNWEFT_BASE_URL='https://your-provider.example/v1'
+export RUNWEFT_MODEL='your-model'
+node dist/cli/main.js serve
+```
 
-## 平台支持
+服务默认监听 `127.0.0.1:8787`，首次启动在 `~/.runweft-server/access-token` 创建个人访问凭据。手机连接自己的 HTTPS 服务并输入该凭据；模型 Key 留在服务端。
 
-| 平台 | 执行方式 | 状态 |
-| --- | --- | --- |
-| Windows x64 | LPAC + kill-on-close Job，私有快照与受检查的输出发布。 | 原生测试和真实任务已验证。 |
-| macOS arm64 | 当前用户权限与进程监督，不是 OS 沙箱。 | 已实现，原生验收待完成。 |
-| Linux / 其他架构 | 没有随项目供应的原生运行资源。 | 不支持原生执行。 |
+[服务配置](docs/personal-agent.md) · [部署与备份](deploy/README.md) · [构建手机客户端](apps/mobile/README.md) · [后台推送配置](docs/push.md)
 
-模型支持 Chat Completions / Responses 协议。Skill 和 MCP 复用同一任务循环，外部 MCP 服务有自己的执行边界。停止不等于回滚，详见[使用与限制](docs/usage.md)。
+## 架构
+
+终端和个人服务复用任务内核，分别管理本机执行和 Linux Docker 执行。手机通过个人服务接收进度、确认设备操作及获取交付。
+
+```mermaid
+flowchart LR
+  CLI[Terminal / JSON CLI / TypeScript API] --> Local[Local host]
+  App[Mobile app] --> Service[Personal service · HTTP / SSE]
+  Service --> Queue[Queue · Schedules · Notifications]
+  Local --> Core[Shared Agent core]
+  Queue --> Core
+  Core --> Context[Context · Validation · Ledger]
+  Core --> Ext[Models · Skills · MCP · Memory]
+  Local --> Native[Managed native execution]
+  Queue --> Docker[Linux Docker execution]
+  Service --> State[(Sessions · Workspaces · Deliveries)]
+```
+
+<img src="docs/assets/architecture-full-zh-CN.svg" alt="Agent 内核完整能力架构" width="100%">
+
+[完整架构说明](docs/architecture.md) · [放大内核架构图](docs/assets/architecture-full-zh-CN.svg)
+
+## 运行环境
+
+| 入口 | 环境 |
+| --- | --- |
+| 终端执行 | Windows x64 已验证；macOS arm64 原生验收待完成，Linux 终端原生执行暂不支持。 |
+| 个人服务 | Linux x64、Docker；与终端使用独立数据目录。 |
+| 手机客户端 | Android 安装版；iOS 尚未验收。后台推送需自己的 EAS / FCM 或 APNs 配置。 |
+
+语音在自有服务上离线转写，手机仍需连接服务。MCP 是主人配置的外部服务，不自动拥有 Docker 隔离。[语音说明](docs/voice-input.zh-CN.md) · [个人事项](docs/personal-planner.zh-CN.md)
 
 ## 参与贡献
 
-欢迎问题反馈、聚焦修复、文档、翻译和平台验收。先阅读[贡献指南](CONTRIBUTING.zh-CN.md)，再提交 [Issue](https://github.com/014-code/runweft/issues) 或 PR；可使用中文、英文或日文。
+欢迎代码、文档、翻译、问题复现和平台适配。阅读[贡献指南](CONTRIBUTING.zh-CN.md)，通过 [Issues](https://github.com/014-code/runweft/issues) 或 PR 参与；支持中文、英文和日文交流。
 
-## 许可证与致谢
+## 许可证
 
-[Apache-2.0](LICENSE)。使用 [pi-tui](https://github.com/earendil-works/pi)、[MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk)、[Mem0](https://github.com/mem0ai/mem0)、[Qdrant](https://github.com/qdrant/qdrant)、SQLite、Zod 和 YAML。架构图视觉组织参考 [AgentScope](https://github.com/agentscope-ai/agentscope)。
-
-第三方代码、原生资源和 Logo 保留各自许可与权利，见[第三方声明](THIRD_PARTY_NOTICES.md)。本次发布源码，Git 中不包含原生二进制归档。
+[Apache-2.0](LICENSE)。第三方依赖和图形许可见[第三方声明](THIRD_PARTY_NOTICES.md)。

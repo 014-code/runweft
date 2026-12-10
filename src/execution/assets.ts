@@ -73,6 +73,15 @@ export async function withLock<T>(file: string, operation: () => Promise<T>, sig
   try { return await operation() } finally { await lock.close(); await (await import('node:fs/promises')).unlink(file) }
 }
 export async function memoryRuntime(root: string, signal?: AbortSignal) {
+  if (process.platform === 'linux') {
+    // Server setup installs the same SDK dependencies in a trusted host venv.
+    // Never execute an interpreter supplied from a task workspace.
+    const python = process.env.RUNWEFT_MEMORY_PYTHON ?? '/opt/runweft-memory/bin/python3'
+    if (!path.isAbsolute(python) || !existsSync(python)) throw new Error('Linux memory runtime unavailable; install deploy/memory-requirements.txt into /opt/runweft-memory')
+    const probe = await runHost(python, ['-I', '-B', '-c', 'import mem0,qdrant_client,portalocker;print("ready")'], { signal })
+    if (probe.code || !probe.stdout.includes('ready')) throw new Error('Linux memory runtime imports failed')
+    return { python, root: path.dirname(path.dirname(python)) }
+  }
   const lock = JSON.parse(await readFile(path.join(packageRoot, 'vendor/memory/runtime-lock.json'), 'utf8'))
   const artifact = lock.platforms[`${process.platform}-${process.arch}`] as { url: string; bytes: number; sha256: string } | undefined
   if (!artifact) throw new Error(`No pinned memory runtime for ${process.platform}-${process.arch}; original distribution only supports Windows x64 and macOS arm64`)

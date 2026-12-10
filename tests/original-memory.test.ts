@@ -12,12 +12,13 @@ import { ConfigSchema } from '../src/config.ts'
 import { listenHttp } from './http-fixture.ts'
 import type { Provider } from '../src/contracts.ts'
 
-test('original Mem0/Qdrant engine extracts/verifies/recalls, replays no model requests, restarts and forgets', { skip: process.platform !== 'win32' }, async () => {
+test('original Mem0/Qdrant engine extracts/verifies/recalls, replays no model requests, restarts and forgets', { skip: process.platform !== 'win32' && !(process.platform === 'linux' && process.env.RUNWEFT_MEMORY_PYTHON) }, async () => {
   const home = await mkdtemp(path.join(os.tmpdir(), 'runweft-sdk-')), store = new Store(home), ledger = new Ledger(store)
   const session = store.createSession(home), task = store.task(session, 'Original memory engine fixture'); ledger.initialize(task.id, task.prompt)
-  let modelCalls = 0, embeddingCalls = 0
+  let modelCalls = 0, embeddingCalls = 0, failModel = false
   const provider: Provider = { async complete(messages) {
     modelCalls++
+    if (failModel) throw new Error('Interrupted model fixture before a formal memory plan')
     let data: any
     try { data = JSON.parse(messages.at(-1)!.content) } catch {}
     let result: unknown
@@ -55,12 +56,25 @@ test('original Mem0/Qdrant engine extracts/verifies/recalls, replays no model re
     await sdk.close(); sdk = new MemorySDK(home, config, provider, store, path.resolve('.local/full-20261208'))
     const recalled = await sdk.invoke('recall', { query: '之前要求使用什么语言沟通？' }, context)
     assert.ok(recalled.context_text.includes('中文')); assert.equal(recalled.degraded, false)
+    const secondSession = store.createSession(path.join(home, 'another-session')), secondTask = store.task(secondSession, 'Recall across sessions')
+    ledger.initialize(secondTask.id, secondTask.prompt)
+    const crossSession = await sdk.invoke('recall', { query: '之前要求使用什么语言沟通？' }, { ...context, session: secondSession, task: secondTask.id })
+    assert.ok(crossSession.context_text.includes('中文')); assert.equal(crossSession.degraded, false)
     const list = await sdk.invoke('list', {}, context); assert.equal(list.total, 1)
     const history = await sdk.invoke('history', { memory_id: list.results[0].id }, context); assert.ok(history.history.length > 0)
     const forgotten = await sdk.invoke('observe', { turnId: 'forget-first', messages: [{ id: 'forget-user', role: 'user', content: '请忘记之前默认中文回答的偏好。' }] }, context)
     assert.equal(forgotten.forgotten, 1)
     const after = await sdk.invoke('recall', { query: '之前的语言偏好是什么？' }, context)
     assert.equal(after.items.length, 0)
+    failModel = true
+    await assert.rejects(sdk.invoke('observe', { turnId: 'interrupted-before-plan', messages: [{ id: 'interrupted-user', role: 'user', content: '请长期记住，以后编程示例默认使用 Python。' }] }, context))
+    const exchanges = [modelCalls, embeddingCalls]
+    const inspected = await sdk.invoke('inspect', { turnId: 'interrupted-before-plan' }, context)
+    assert.equal(inspected.phase, 'received'); assert.equal(inspected.execution_ended, true)
+    assert.equal(inspected.formal_effects, 'not_committed'); assert.equal(inspected.settled, false)
+    const missing = await sdk.invoke('inspect', { turnId: 'missing-original-event' }, context)
+    assert.equal(missing.formal_effects, 'unknown'); assert.equal(missing.execution_ended, false)
+    assert.deepEqual([modelCalls, embeddingCalls], exchanges)
     assert.ok(modelCalls > 0 && embeddingCalls > 0)
   } finally { await sdk.close(); server.closeAllConnections(); server.close(); await once(server, 'close'); store.close(); await rm(home, { recursive: true, force: true }) }
 })

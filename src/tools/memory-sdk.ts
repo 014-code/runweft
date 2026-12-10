@@ -46,7 +46,7 @@ export function bindMemorySDK(registry: Registry, store: Store, ledger: Ledger, 
     if (!source?.startsWith('message:')) return { ok: false, output: { reason: 'Original source unavailable' } }
     const id = source.slice(8), task = String(call.task_id)
     const result = await sdk.invoke('inspect', { turnId: `${task}:explicit:${id}` }, { ...contextFor(context), task })
-    return { ok: true, executionEnded: result.settled, output: result }
+    return { ok: true, executionEnded: result.execution_ended === true || result.settled === true, output: result }
   }
   memory.observe = async (task, session, _candidates, signal, emit) => {
     const rows = store.messageRows(session).filter(row => row.task_id === task && ['user', 'assistant'].includes(row.role)).slice(-30)

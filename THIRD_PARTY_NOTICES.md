@@ -17,6 +17,27 @@ License labels below were checked against the installed packages used by version
 
 Exact JavaScript versions are maintained in `package-lock.json`.
 
+The optional mobile client has its own `apps/mobile/package-lock.json`. It uses
+[Expo](https://github.com/expo/expo) (MIT), [React](https://github.com/facebook/react)
+(MIT), [React Native](https://github.com/facebook/react-native) (MIT),
+[React Native Paper](https://github.com/callstack/react-native-paper) (MIT),
+React Native Web (MIT), React Native Safe Area Context (MIT), and AsyncStorage
+(MIT). Expo Audio (MIT) provides native microphone recording; speech is transcribed
+on the owner's server. Expo Vector Icons includes Material Community Icons; the glyph/font
+licenses shipped with that package remain applicable (Material Design Icons:
+Apache-2.0). The mobile icon adapts Runweft's original woven mark to the mobile
+palette. Android build tools and SDK licenses are
+accepted separately by developers and are not bundled in the source repository.
+
+The personal worker uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
+(MIT), CTranslate2 (MIT) and the multilingual Whisper base weights converted by
+SYSTRAN from [OpenAI Whisper](https://github.com/openai/whisper) (MIT). The model
+is downloaded during image preparation and is not committed to this source tree.
+Its weight SHA-256 is verified against the pinned upstream object. The OpenAI
+[model license](deploy/whisper-LICENSE.txt) is retained in the image. Python speech
+dependency versions and Linux x64 wheel hashes are in `deploy/speech-linux.lock.txt`;
+installed packages retain their individual license files.
+
 ## Memory and native runtimes
 
 [Mem0](https://github.com/mem0ai/mem0) and [Qdrant](https://github.com/qdrant/qdrant) provide the memory and vector-store foundations. Runweft carries an adapted, original local memory engine and host binding; its source and runtime provenance are recorded in [`vendor/memory/UPSTREAM.md`](vendor/memory/UPSTREAM.md), the platform locks, and [`vendor/memory/licenses/RUNTIME.md`](vendor/memory/licenses/RUNTIME.md).

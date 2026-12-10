@@ -108,7 +108,12 @@ export class MemorySDK {
       if (!Array.isArray(vector) || vector.length !== config.dimensions || vector.some(value => typeof value !== 'number' || !Number.isFinite(value))) throw new Error('Invalid embedding count/dimensions/value')
       this.store.endCall(callId, 'succeeded', { requestId, usage, dimensions: vector.length })
       return { data: [{ index: 0, embedding: vector }], usage }
-    } catch (error) { this.store.endCall(callId, 'failed', { error: String(error), requestId, usage }); throw error }
+    } catch (error) {
+      const cause = error instanceof Error && error.cause instanceof Error ? error.cause : undefined
+      this.store.endCall(callId, 'failed', { error: String(error), requestId, usage,
+        cause: cause ? { name: cause.name, message: cause.message, code: (cause as NodeJS.ErrnoException).code ?? null } : null })
+      throw error
+    }
     finally { context.emit('model.usage', { callId, purpose: 'memory_sdk_embedding', provider: identity, requestId,
       inputTokens: usage?.prompt_tokens ?? usage?.input_tokens ?? null, outputTokens: usage?.completion_tokens ?? null }) }
   }

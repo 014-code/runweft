@@ -1,40 +1,33 @@
-<p align="center">
-  <img src="docs/assets/runweft-banner.svg" alt="Runweft — Bring your key. Keep the thread." width="100%">
-</p>
+<p align="center"><img src="docs/assets/runweft-banner.svg" alt="Runweft" width="100%"></p>
 
-<p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
-</p>
-
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-245bd6" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Node.js-24.12%2B-43853d?logo=nodedotjs&amp;logoColor=white" alt="Node.js 24.12+">
-  <img src="https://img.shields.io/badge/version-0.4.0-64748b" alt="Version 0.4.0">
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
 # Runweft
 
-**An open-source terminal agent harness. Bring your own model key; keep the task, context and execution on your machine.**
+**Give your own agent a task. Work in the terminal, continue on your phone.**
 
-Use a streaming terminal, JSON CLI or TypeScript API. Runweft turns a request into tool calls, observes real results, corrects failures and independently checks the final delivery. No product account or application backend is required; inference goes to your configured provider.
+Runweft is an open-source, self-hosted personal agent. Bring your model API key to process files, run scripts, compose videos, and manage todos and reminders. The personal server keeps working after you close the mobile app, with execution records and files on your own machine.
 
-- **Continuous work:** goals, user supplements, context compaction and source references stay connected.
-- **Recoverable execution:** durable tool intent, process supervision, versioned artifacts and original-operation inspection. Unknown writes are not blindly replayed.
-- **Extensible tools:** files, commands, managed Python/Node environments, local Skills, MCP and Mem0/Qdrant semantic memory.
+## Features
+
+- **Execution and delivery:** file tools, commands and media processing, with actual arguments, logs, results and approved downloads.
+- **Persistent tasks:** goals, context, tool intent and observations survive interruptions. Stop, continue and inspect original operations without blindly replaying unknown writes.
+- **Mobile access:** streaming conversations, attachments, collapsible execution history, an inbox, light/dark themes and recorded speech transcribed into editable drafts.
+- **Personal planning:** cross-conversation todos, Beijing-time reminders, simple schedules and explicitly confirmed phone-calendar operations.
+- **Long-term memory:** recall across conversations, browse saved memories and sources, and prepare corrections or forgetting requests in chat.
+- **Extensibility:** local Skills, MCP and OpenAI-compatible endpoints, using the same Agent core.
 
 ## See it run
 
-A real CLI task: read a CSV, observe a script failure, correct the invocation and verify a report with **3 items, total 240**.
+A real terminal task: read a CSV, correct a failed script invocation, verify the report and deliver **3 items, total 240**.
 
-<img src="docs/assets/terminal-report-demo.png" alt="Actual Runweft CLI task: a failed script invocation is corrected, the report is read and registered, and the final response confirms 3 items and total 240." width="100%">
+<img src="docs/assets/terminal-report-demo.png" alt="Actual CLI output: inspect data, correct an invocation, verify and deliver a report" width="100%">
 
-[Reproduce the task](examples/report-demo) · [Original terminal text](examples/report-demo/terminal.txt)
-
-<sub>Captured from a real model-driven Windows run. The actual CLI output was replayed in xterm.js for the screenshot; commentary and results were not rewritten.</sub>
+[Run the example](examples/report-demo) · [Original terminal output](examples/report-demo/terminal.txt)
 
 ## Quickstart
 
-Requires **Node.js 24.12+ with npm**. Install from source:
+Requires Node.js **24.12+**.
 
 ```sh
 git clone https://github.com/014-code/runweft.git
@@ -43,62 +36,74 @@ npm ci
 npm run build
 ```
 
-Set your key and start the terminal:
+### Terminal
 
 ```powershell
-# PowerShell
 $env:RUNWEFT_API_KEY = 'your-api-key'
-# Optional for another provider/model:
 $env:RUNWEFT_BASE_URL = 'https://your-provider.example/v1'
 $env:RUNWEFT_MODEL = 'your-model'
 node dist/cli/main.js
 ```
 
-<details>
-<summary>macOS shell</summary>
-
 ```sh
-export RUNWEFT_API_KEY='your-api-key'
-export RUNWEFT_BASE_URL='https://your-provider.example/v1' # optional
-export RUNWEFT_MODEL='your-model'                        # optional
-node dist/cli/main.js
-```
-
-</details>
-
-Defaults: OpenAI endpoint + `gpt-4.1-mini`. Use `--no-memory` if your provider does not offer the default embedding model. The first native execution prepares hash-pinned runtime resources; later runs reuse verified local files. There is no public npm package yet.
-
-```sh
-node dist/cli/main.js run "Inspect this folder and write summary.md" --cwd ./my-project
 node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js resume SESSION_ID --continue
-node dist/cli/main.js resume SESSION_ID --recover
 ```
 
-Enter submits; Ctrl+C stops active work. `--recover` inspects original unknown effects without resubmission. [Configuration, sessions, API and tool contracts →](docs/usage.md)
+Enter submits; Ctrl+C stops work. Use `--no-memory` if your provider does not offer the default embedding model. [Configuration and CLI reference](docs/usage.md)
+
+### Personal server
+
+On a Linux host with Docker, configure your model and start the service:
+
+```sh
+docker build -t runweft-worker:local -f deploy/worker.Dockerfile deploy
+export RUNWEFT_API_KEY='your-api-key'
+export RUNWEFT_BASE_URL='https://your-provider.example/v1'
+export RUNWEFT_MODEL='your-model'
+node dist/cli/main.js serve
+```
+
+The server listens on `127.0.0.1:8787`. First startup creates a personal credential at `~/.runweft-server/access-token`. Connect the mobile app to your HTTPS origin with this credential. Model keys stay on the server.
+
+[Server setup](docs/personal-agent.md) · [Deployment and backups](deploy/README.md) · [Build the mobile app](apps/mobile/README.md) · [Remote push setup](docs/push.md)
 
 ## Architecture
 
-<img src="docs/assets/architecture-full-en.svg" alt="Runweft architecture: shared task core, model/tool/memory adapters, managed execution and persistent state." width="100%">
+Terminal and server share the task core, with separate hosts for native and Linux Docker execution. Mobile clients receive progress, confirm device operations and retrieve deliveries through the personal service.
 
-[Full-size diagram](docs/assets/architecture-full-en.svg) · [Compact overview](docs/assets/architecture-en.svg) · [Architecture guide](docs/architecture.md)
+```mermaid
+flowchart LR
+  CLI[Terminal / JSON CLI / TypeScript API] --> Local[Local host]
+  App[Mobile app] --> Service[Personal service · HTTP / SSE]
+  Service --> Queue[Queue · Schedules · Notifications]
+  Local --> Core[Shared Agent core]
+  Queue --> Core
+  Core --> Context[Context · Validation · Ledger]
+  Core --> Ext[Models · Skills · MCP · Memory]
+  Local --> Native[Managed native execution]
+  Queue --> Docker[Linux Docker execution]
+  Service --> State[(Sessions · Workspaces · Deliveries)]
+```
 
-## Platform support
+<img src="docs/assets/architecture-full-en.svg" alt="Complete Agent core architecture" width="100%">
 
-| Platform | Execution | Status |
-| --- | --- | --- |
-| Windows x64 | LPAC + kill-on-close Job; private snapshots and checked output publication. | Native tests and real tasks verified. |
-| macOS arm64 | Current-user permissions and process supervision; not an OS sandbox. | Implemented; native acceptance pending. |
-| Linux / other architectures | No supplied native runtime. | Native execution unsupported. |
+[Architecture reference](docs/architecture.md) · [Full-size core diagram](docs/assets/architecture-full-en.svg)
 
-Model requests use Chat Completions or Responses. Skills and MCP extend the same loop; external MCP servers retain their own execution boundaries. Stop is not rollback. See [usage and limitations](docs/usage.md).
+## Environments
 
-## Contribute
+| Entry | Environment |
+| --- | --- |
+| Terminal execution | Windows x64 verified. macOS arm64 native acceptance pending; Linux native terminal execution unsupported. |
+| Personal server | Linux x64 with Docker; separate data home from the terminal. |
+| Mobile app | Android native app; iOS acceptance pending. Remote push requires your own EAS / FCM or APNs configuration. |
 
-Bug reports, focused fixes, docs, translations and platform verification are welcome. Read [CONTRIBUTING](CONTRIBUTING.md), then [open an issue](https://github.com/014-code/runweft/issues) or a pull request. English, Chinese and Japanese are welcome.
+Speech inference is offline on your own server; the phone still needs a server connection. Configured MCP services have their own execution boundaries. [Voice input](docs/voice-input.zh-CN.md) · [Personal planning](docs/personal-planner.zh-CN.md)
 
-## License and acknowledgements
+## Contributing
 
-[Apache-2.0](LICENSE). Built with [pi-tui](https://github.com/earendil-works/pi), [MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk), [Mem0](https://github.com/mem0ai/mem0), [Qdrant](https://github.com/qdrant/qdrant), SQLite, Zod and YAML. Architecture artwork is visually inspired by [AgentScope](https://github.com/agentscope-ai/agentscope).
+Code, docs, translations, reproducible issues and platform support are welcome. Read [the contribution guide](CONTRIBUTING.md), then open an [issue](https://github.com/014-code/runweft/issues) or PR. English, Chinese and Japanese discussions are welcome.
 
-Third-party code, native resources and marks retain their own licenses and rights. See [third-party notices](THIRD_PARTY_NOTICES.md). This is a source release; native archives are not checked into Git.
+## License
+
+[Apache-2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies and artwork.

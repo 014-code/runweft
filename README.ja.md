@@ -1,40 +1,33 @@
-<p align="center">
-  <img src="docs/assets/runweft-banner.svg" alt="Runweft — Bring your key. Keep the thread." width="100%">
-</p>
+<p align="center"><img src="docs/assets/runweft-banner.svg" alt="Runweft" width="100%"></p>
 
-<p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
-</p>
-
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-245bd6" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Node.js-24.12%2B-43853d?logo=nodedotjs&amp;logoColor=white" alt="Node.js 24.12+">
-  <img src="https://img.shields.io/badge/version-0.4.0-64748b" alt="Version 0.4.0">
-</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
 # Runweft
 
-**オープンソースのターミナル Agent Harness。自分のモデルキーで、タスク・文脈・実行をローカルに管理。**
+**自分の Agent に仕事を任せ、ターミナルからスマートフォンへ。**
 
-ストリーミング対話、JSON CLI、TypeScript API を利用できます。依頼をツール呼び出しへ進め、実際の結果を確認し、失敗を修正して最終成果を独立に検証します。製品アカウントやアプリケーション用バックエンドは不要です。推論は設定したプロバイダーへ送信します。
+Runweft はオープンソースのセルフホスト型パーソナル Agent です。自分のモデル API キーを設定し、ファイル処理、スクリプト実行、動画合成、ToDo やリマインダーを依頼できます。アプリを閉じてもサーバーは処理を続け、記録とファイルは自分のマシンに保存されます。
 
-- **継続する作業：** 目標、追加指示、文脈の圧縮、出典をつなぎます。
-- **復旧できる実行：** 呼び出し意図、プロセス監視、成果物の版、元操作の調査。不明な書き込みは無条件に再実行しません。
-- **拡張可能：** ファイル、コマンド、管理された Python/Node 環境、Skill、MCP、Mem0/Qdrant メモリ。
+## 主な機能
+
+- **実行と成果物**：ファイル、コマンド、メディア処理。引数・ログ・結果を確認し、承認したファイルを取得。
+- **継続するタスク**：目標、コンテキスト、実行意図と観測を保存。停止・継続・再起動後の確認に対応し、結果不明の書き込みを無条件に再実行しません。
+- **モバイル**：ストリーミング会話、添付、折りたたみ式実行履歴、通知一覧、テーマ、編集可能な下書きへの音声文字起こし。
+- **個人の予定**：会話をまたぐ ToDo、北京時間のリマインダー、定期実行、明示的な確認を経た端末カレンダー操作。
+- **長期記憶**：会話をまたぐ想起、記憶と出典の表示、会話による訂正・忘却リクエスト。
+- **拡張**：同じ Agent コアでローカル Skill、MCP、OpenAI 互換 API を利用。
 
 ## 実行例
 
-実際の CLI タスクです。CSV を読み、スクリプトのエラーから呼び出しを修正し、**3 件・合計 240** のレポートを生成・検証しました。
+実際の実行：CSV を読み、失敗したスクリプト呼び出しを修正し、**3 件、合計 240** のレポートを検証して出力。
 
-<img src="docs/assets/terminal-report-demo.png" alt="実際の Runweft CLI 出力。失敗した呼び出しを修正し、レポートを読み登録し、3 件・合計 240 を確認。" width="100%">
+<img src="docs/assets/terminal-report-demo.png" alt="実際の CLI 出力：データ確認、呼び出し修正、成果物の検証" width="100%">
 
-[タスクを再現](examples/report-demo) · [元のターミナルテキスト](examples/report-demo/terminal.txt)
-
-<sub>実モデルによる Windows 実行の CLI 出力を xterm.js で再生して撮影しました。モデルの説明と結果は書き換えていません。</sub>
+[サンプルを実行](examples/report-demo) · [元の出力](examples/report-demo/terminal.txt)
 
 ## クイックスタート
 
-**Node.js 24.12+ と npm** が必要です。ソースからインストールします。
+Node.js **24.12+** が必要です。
 
 ```sh
 git clone https://github.com/014-code/runweft.git
@@ -43,62 +36,74 @@ npm ci
 npm run build
 ```
 
-自分のキーを設定して起動します。
+### ターミナル
 
 ```powershell
-# PowerShell
 $env:RUNWEFT_API_KEY = 'your-api-key'
-# 別のプロバイダーやモデルの場合のみ:
 $env:RUNWEFT_BASE_URL = 'https://your-provider.example/v1'
 $env:RUNWEFT_MODEL = 'your-model'
 node dist/cli/main.js
 ```
 
-<details>
-<summary>macOS シェル</summary>
-
 ```sh
-export RUNWEFT_API_KEY='your-api-key'
-export RUNWEFT_BASE_URL='https://your-provider.example/v1' # 任意
-export RUNWEFT_MODEL='your-model'                        # 任意
-node dist/cli/main.js
-```
-
-</details>
-
-既定は OpenAI エンドポイントと `gpt-4.1-mini` です。既定の埋め込みモデルを利用できない場合は `--no-memory` を使用できます。初回のネイティブ実行でハッシュ固定のリソースを準備し、以降は検証済みファイルを再利用します。公開 npm パッケージはまだありません。
-
-```sh
-node dist/cli/main.js run "このフォルダーを調べて summary.md を作成" --cwd ./my-project
 node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js resume SESSION_ID --continue
-node dist/cli/main.js resume SESSION_ID --recover
 ```
 
-Enter で送信、Ctrl+C で作業を停止します。`--recover` は不明な元操作の影響を調査し、再送信しません。[設定、セッション、API、ツールの契約 →](docs/usage.md)
+Enter で送信、Ctrl+C で停止。既定の埋め込みモデルに対応しない場合は `--no-memory` を使用できます。[設定と CLI リファレンス](docs/usage.md)
+
+### パーソナルサーバー
+
+Docker を用意した Linux ホストで実行します。
+
+```sh
+docker build -t runweft-worker:local -f deploy/worker.Dockerfile deploy
+export RUNWEFT_API_KEY='your-api-key'
+export RUNWEFT_BASE_URL='https://your-provider.example/v1'
+export RUNWEFT_MODEL='your-model'
+node dist/cli/main.js serve
+```
+
+既定の接続先は `127.0.0.1:8787`。初回起動時に `~/.runweft-server/access-token` に個人用認証情報を作成します。アプリには自分の HTTPS アドレスとその認証情報を入力します。モデルキーはサーバーに保持されます。
+
+[サーバー設定](docs/personal-agent.md) · [デプロイとバックアップ](deploy/README.md) · [モバイルのビルド](apps/mobile/README.md) · [プッシュ通知設定](docs/push.md)
 
 ## アーキテクチャ
 
-<img src="docs/assets/architecture-full-ja.svg" alt="Runweft の詳細構成。共通タスクコア、モデル・ツール・メモリのアダプター、管理実行環境、永続状態。" width="100%">
+同じタスクコアを使用し、ローカル実行と Linux Docker 実行を各ホストが管理します。
 
-[原寸の図](docs/assets/architecture-full-ja.svg) · [概要図](docs/assets/architecture-ja.svg) · [ソース構成](docs/architecture.md)
+```mermaid
+flowchart LR
+  CLI[Terminal / JSON CLI / TypeScript API] --> Local[Local host]
+  App[Mobile app] --> Service[Personal service · HTTP / SSE]
+  Service --> Queue[Queue · Schedules · Notifications]
+  Local --> Core[Shared Agent core]
+  Queue --> Core
+  Core --> Context[Context · Validation · Ledger]
+  Core --> Ext[Models · Skills · MCP · Memory]
+  Local --> Native[Managed native execution]
+  Queue --> Docker[Linux Docker execution]
+  Service --> State[(Sessions · Workspaces · Deliveries)]
+```
 
-## プラットフォーム
+<img src="docs/assets/architecture-full-ja.svg" alt="Agent コアの全体構成" width="100%">
 
-| 環境 | 実行方式 | 状況 |
-| --- | --- | --- |
-| Windows x64 | LPAC + kill-on-close Job、専用スナップショットと検証付きの反映。 | ネイティブテストと実タスクを検証済み。 |
-| macOS arm64 | 現在のユーザー権限とプロセス監視。OS サンドボックスではありません。 | 実装済み。ネイティブ検証は未完了。 |
-| Linux / その他 | 対応するネイティブランタイムを供給していません。 | ネイティブ実行は非対応。 |
+[アーキテクチャ詳細](docs/architecture.md) · [拡大図](docs/assets/architecture-full-ja.svg)
 
-Chat Completions / Responses に対応します。Skill と MCP は同じループを拡張し、外部 MCP サーバーには独自の実行境界があります。停止はロールバックではありません。[利用方法と制限](docs/usage.md)を参照してください。
+## 動作環境
 
-## コントリビュート
+| 入口 | 環境 |
+| --- | --- |
+| ターミナル実行 | Windows x64 検証済み。macOS arm64 実機検証待ち。Linux のネイティブ実行は未対応。 |
+| サーバー | Linux x64 と Docker。ターミナルとは別のデータディレクトリ。 |
+| モバイル | Android インストール版。iOS 未検証。プッシュには自分の EAS / FCM または APNs 設定が必要。 |
 
-不具合報告、小さな修正、文書、翻訳、環境検証を歓迎します。[貢献ガイド](CONTRIBUTING.ja.md)を読み、[Issue](https://github.com/014-code/runweft/issues) または PR を提出してください。英語・中国語・日本語を使用できます。
+音声推論は自分のサーバーでオフライン実行しますが、端末からの接続は必要です。MCP サービスは独自の実行境界を持ちます。[音声入力](docs/voice-input.zh-CN.md) · [個人予定](docs/personal-planner.zh-CN.md)
 
-## ライセンスと謝辞
+## コントリビューション
 
-[Apache-2.0](LICENSE)。[pi-tui](https://github.com/earendil-works/pi)、[MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk)、[Mem0](https://github.com/mem0ai/mem0)、[Qdrant](https://github.com/qdrant/qdrant)、SQLite、Zod、YAML を使用しています。図の視覚構成は [AgentScope](https://github.com/agentscope-ai/agentscope) を参考にしています。
+コード、ドキュメント、翻訳、再現可能な報告、プラットフォーム対応を歓迎します。[ガイド](CONTRIBUTING.ja.md)を読み、[Issue](https://github.com/014-code/runweft/issues) または PR を作成してください。日本語・英語・中国語で参加できます。
 
-第三者のコード、ネイティブリソース、ロゴはそれぞれのライセンスと権利を保持します。[第三者通知](THIRD_PARTY_NOTICES.md)を参照してください。今回はソースの公開で、ネイティブアーカイブは Git に含めません。
+## ライセンス
+
+[Apache-2.0](LICENSE)。依存関係と画像の権利は[第三者ライセンス](THIRD_PARTY_NOTICES.md)を参照してください。

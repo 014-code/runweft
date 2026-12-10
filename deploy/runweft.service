@@ -1,0 +1,23 @@
+[Unit]
+Description=Runweft personal agent
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=runweft
+Group=runweft
+SupplementaryGroups=docker
+WorkingDirectory=/opt/runweft
+EnvironmentFile=/etc/runweft.env
+Environment=RUNWEFT_SERVER_HOME=/var/lib/runweft
+Environment=RUNWEFT_MEMORY_PYTHON=/opt/runweft-memory/bin/python3
+Environment=PATH=/opt/runweft/node-runtime/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/opt/runweft/node-runtime/bin/node /opt/runweft/dist/cli/main.js serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=45
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
