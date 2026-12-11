@@ -66,3 +66,47 @@ test('actual pi-tui renders Chinese paste, streaming Markdown, resize and clean 
     assert.equal(cancelled, false)
   } finally { ui.close(); terminal.screen.dispose() }
 })
+
+test('fixed composer survives live updates; tool history expands and accepted text replaces its draft', async () => {
+  const terminal = new VirtualTerminal()
+  let finish!: () => void
+  const pending = new Promise<void>(resolve => { finish = resolve })
+  const ui = createTui('compact-session', () => pending, () => {}, terminal)
+  const emit = (type: string, data: Record<string, unknown>) => ui.event({ type, sessionId: 'compact-session', time: new Date().toISOString(), data })
+  try {
+    terminal.input('\x1b[200~Make a report\x1b[201~'); terminal.input('\r'); await terminal.flush()
+    emit('model.started', { purpose: 'decision' }); emit('model.delta', { delta: '{"text":"Working draft"' }); await terminal.flush()
+    assert.equal(terminal.text().split('Working draft').length - 1, 1)
+    emit('tool.started', { callId: 'a', name: 'exec', commentary: 'Run the original command' })
+    emit('tool.finished', { callId: 'a', name: 'exec', ok: false, output: { error: 'Invalid invocation: use --correct' } })
+    emit('tool.started', { callId: 'b', name: 'read_file', commentary: 'Check the generated file' })
+    emit('tool.finished', { callId: 'b', name: 'read_file', ok: true })
+    await terminal.flush()
+    assert.ok(!terminal.text().includes('Working draft'))
+    assert.ok(!terminal.text().includes('Run the original command'))
+    assert.ok(terminal.text().includes('2 tool calls'))
+    terminal.input('\x0f'); await terminal.flush()
+    assert.ok(terminal.text().includes('Invalid invocation: use --correct'))
+    emit('model.started', { purpose: 'verification' }); emit('model.delta', { delta: '{"text":"Private verification"}' })
+    emit('task.completed', { text: 'Verified report: total 240' }); finish(); await terminal.flush()
+    assert.ok(!terminal.text().includes('Private verification'))
+    assert.equal(terminal.text().split('Verified report: total 240').length - 1, 1)
+    assert.ok(terminal.text().includes('Enter send'))
+    assert.ok(!terminal.text().includes('────'))
+    terminal.input('\x1b[200~/exit\x1b[201~'); terminal.input('\r'); await ui.done
+  } finally { finish(); ui.close(); terminal.screen.dispose() }
+})
+
+test('busy input remains supplemental, cancellation is explicit and quitting restores the terminal', async () => {
+  const terminal = new VirtualTerminal(); let finish!: () => void, cancellations = 0
+  const additions: string[] = [], pending = new Promise<void>(resolve => { finish = resolve })
+  const ui = createTui('stop-session', () => pending, () => { cancellations++ }, terminal, text => additions.push(text))
+  try {
+    terminal.input('\x1b[200~Start\x1b[201~'); terminal.input('\r'); await terminal.flush()
+    terminal.input('\x1b[200~Keep the source files\x1b[201~'); terminal.input('\r'); await terminal.flush()
+    assert.deepEqual(additions, ['Keep the source files'])
+    terminal.input('\x03'); await terminal.flush(); assert.equal(cancellations, 1); assert.equal(terminal.started, true)
+    terminal.input('\x1b[200~/exit\x1b[201~'); terminal.input('\r'); finish(); await ui.done
+    assert.equal(cancellations, 2); assert.equal(terminal.started, false)
+  } finally { finish(); ui.close(); terminal.screen.dispose() }
+})

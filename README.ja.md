@@ -27,11 +27,11 @@ Runweft はオープンソースのセルフホスト型パーソナル Agent �
 
 ### ターミナルで実行
 
-実際の実行：CSV を読み、失敗したスクリプト呼び出しを修正し、**3 件、合計 240** のレポートを検証して出力。
+ネイティブ TUI の実際の実行：CSV を読み、失敗したスクリプト呼び出しを修正し、**3 件、合計 240** のレポートを検証して出力。
 
 <img src="docs/assets/terminal-report-demo.png" alt="実際の CLI 出力：データ確認、呼び出し修正、成果物の検証" width="100%">
 
-[サンプルを実行](examples/report-demo) · [元の出力](examples/report-demo/terminal.txt)
+[サンプルを実行](examples/report-demo) · [タスク記録](examples/report-demo/terminal.txt)
 
 ## クイックスタート
 
@@ -80,19 +80,9 @@ node dist/cli/main.js serve
 
 同じタスクコアを使用し、ローカル実行と Linux Docker 実行を各ホストが管理します。
 
-```mermaid
-flowchart LR
-  CLI[Terminal / JSON CLI / TypeScript API] --> Local[Local host]
-  App[Mobile app] --> Service[Personal service · HTTP / SSE]
-  Service --> Queue[Queue · Schedules · Notifications]
-  Local --> Core[Shared Agent core]
-  Queue --> Core
-  Core --> Context[Context · Validation · Ledger]
-  Core --> Ext[Models · Skills · MCP · Memory]
-  Local --> Native[Managed native execution]
-  Queue --> Docker[Linux Docker execution]
-  Service --> State[(Sessions · Workspaces · Deliveries)]
-```
+<img src="docs/assets/personal-architecture-ja.svg" alt="Runweft パーソナル Agent：端末、ホスト、共有コア、実行と永続データ" width="100%">
+
+[SVG](docs/assets/personal-architecture-ja.svg) · [PNG](docs/assets/personal-architecture-ja.png)
 
 
 

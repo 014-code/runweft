@@ -4,6 +4,22 @@
 
 Runweft is a local Node.js host around a task harness. TUI, JSON CLI and the public TypeScript API create the same host and use the same Agent, Registry and persistent ledger.
 
+## Personal-agent overview
+
+![Runweft personal-agent architecture](assets/personal-architecture-en.svg)
+
+[English SVG](assets/personal-architecture-en.svg) · [中文 SVG](assets/personal-architecture-zh-CN.svg) · [日本語 SVG](assets/personal-architecture-ja.svg)
+
+The overview separates native mobile/terminal interfaces, their hosts, the shared
+Agent implementation, capability adapters, execution environments and persistent
+state. Shared code does not mean that CLI and service use one process or database.
+Speech is a direct service route; configured MCP services keep their own trust
+boundary. The diagram records the push integration, not verified platform delivery.
+
+Regenerate the editable HTML and SVG with
+`node scripts/generate-personal-architecture.mjs`. PNGs are browser exports of
+those SVGs. The figures use the mobile light palette and offline system fonts.
+
 ## Complete capability map
 
 ![Runweft complete architecture](assets/architecture-full-en.svg)

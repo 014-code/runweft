@@ -27,11 +27,11 @@ Send tasks, review progress and manage your memory from the native app.
 
 ### In the terminal
 
-A real terminal task: read a CSV, correct a failed script invocation, verify the report and deliver **3 items, total 240**.
+A real task in the native terminal TUI: read a CSV, correct a failed script invocation, verify the report and deliver **3 items, total 240**.
 
 <img src="docs/assets/terminal-report-demo.png" alt="Actual CLI output: inspect data, correct an invocation, verify and deliver a report" width="100%">
 
-[Run the example](examples/report-demo) · [Original terminal output](examples/report-demo/terminal.txt)
+[Run the example](examples/report-demo) · [Task transcript](examples/report-demo/terminal.txt)
 
 ## Quickstart
 
@@ -80,19 +80,9 @@ The server listens on `127.0.0.1:8787`. First startup creates a personal credent
 
 Terminal and server share the task core, with separate hosts for native and Linux Docker execution. Mobile clients receive progress, confirm device operations and retrieve deliveries through the personal service.
 
-```mermaid
-flowchart LR
-  CLI[Terminal / JSON CLI / TypeScript API] --> Local[Local host]
-  App[Mobile app] --> Service[Personal service · HTTP / SSE]
-  Service --> Queue[Queue · Schedules · Notifications]
-  Local --> Core[Shared Agent core]
-  Queue --> Core
-  Core --> Context[Context · Validation · Ledger]
-  Core --> Ext[Models · Skills · MCP · Memory]
-  Local --> Native[Managed native execution]
-  Queue --> Docker[Linux Docker execution]
-  Service --> State[(Sessions · Workspaces · Deliveries)]
-```
+<img src="docs/assets/personal-architecture-en.svg" alt="Runweft personal agent architecture: mobile, hosts, shared Harness, adapters, execution and durable data" width="100%">
+
+[SVG](docs/assets/personal-architecture-en.svg) · [PNG](docs/assets/personal-architecture-en.png)
 
 
 

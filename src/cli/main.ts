@@ -104,12 +104,12 @@ async function main() {
           const selected = text === '/new' ? host!.store.createSession(host!.cwd) : text.slice(9).trim()
           const selectedCwd = host!.store.session(selected).cwd
           await host!.close(); host = await createHost({ config, cwd: selectedCwd, emit })
-          session = selected; attachments = []; tui.setSession(session); showHistory(); tui.append(`Opened session ${session}`); return
+          session = selected; attachments = []; tui.setSession(session, selectedCwd); showHistory(); tui.append(`Opened session ${session}`); return
         }
         controller = new AbortController()
         const selected = attachments; attachments = []
         await host!.agent.run(session, text, controller.signal, false, { attachments: selected, noMemory: values['no-memory'] })
-      }, interrupt, undefined, text => host!.agent.supplement(session, text))
+      }, interrupt, undefined, text => host!.agent.supplement(session, text), { model: config.model, cwd: host.cwd })
       view = tui
       const showHistory = () => {
         for (const message of host!.store.messages(session)) {

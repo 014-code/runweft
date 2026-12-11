@@ -44,6 +44,15 @@ Use `--no-memory` for an invocation or `"memory": false` in configuration. Recal
 
 Enter submits, Shift+Enter inserts a newline where supported, Ctrl+C stops active work. Input-method behavior depends on the terminal. TUI commands: `/attach PATH`, `/sessions`, `/session ID`, `/new`, `/rename NAME`, `/exit`.
 
+Interactive mode uses a full-screen conversation with a fixed model/workspace
+header and input area. Tool calls are grouped under each turn: the latest call
+is visible by default; Ctrl+O expands their history and available result details.
+PageUp/PageDown or the mouse wheel scroll the conversation. `/help` shows commands.
+While a task runs, Enter sends additional guidance; Ctrl+C requests a stop.
+`run` with a prompt remains a plain-output command for scripts and automation.
+The footer reports cumulative provider-returned token counts for this UI session,
+not a context-window percentage. The terminal is restored when the UI exits.
+
 ```sh
 node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js sessions

@@ -27,11 +27,11 @@ Runweft 是开源、可自托管的个人 Agent。配置自己的模型 API Key�
 
 ### 在终端中执行
 
-一次真实终端任务：读取 CSV，修正失败的脚本调用，检查并交付报告，得到 **3 条记录、合计 240**。
+原生终端 TUI 的一次真实任务：读取 CSV，修正失败的脚本调用，检查并交付报告，得到 **3 条记录、合计 240**。
 
 <img src="docs/assets/terminal-report-demo.png" alt="真实 CLI 输出：读取数据、修正脚本错误、验证并交付报告" width="100%">
 
-[运行这个示例](examples/report-demo) · [原始终端输出](examples/report-demo/terminal.txt)
+[运行这个示例](examples/report-demo) · [任务记录](examples/report-demo/terminal.txt)
 
 ## 快速开始
 
@@ -80,19 +80,9 @@ node dist/cli/main.js serve
 
 终端和个人服务复用任务内核，分别管理本机执行和 Linux Docker 执行。手机通过个人服务接收进度、确认设备操作及获取交付。
 
-```mermaid
-flowchart LR
-  CLI[Terminal / JSON CLI / TypeScript API] --> Local[Local host]
-  App[Mobile app] --> Service[Personal service · HTTP / SSE]
-  Service --> Queue[Queue · Schedules · Notifications]
-  Local --> Core[Shared Agent core]
-  Queue --> Core
-  Core --> Context[Context · Validation · Ledger]
-  Core --> Ext[Models · Skills · MCP · Memory]
-  Local --> Native[Managed native execution]
-  Queue --> Docker[Linux Docker execution]
-  Service --> State[(Sessions · Workspaces · Deliveries)]
-```
+<img src="docs/assets/personal-architecture-zh-CN.svg" alt="Runweft 个人 Agent 架构：手机、宿主、共享 Harness、能力适配、执行与持久化" width="100%">
+
+[SVG](docs/assets/personal-architecture-zh-CN.svg) · [PNG](docs/assets/personal-architecture-zh-CN.png)
 
 
 

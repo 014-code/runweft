@@ -2,12 +2,19 @@
 
 ## Assets
 
+The current README overview is `personal-architecture-{en,zh-CN,ja}.svg`, with
+editable HTML and browser-rendered PNG beside it. Regenerate its HTML/SVG with
+`node scripts/generate-personal-architecture.mjs`. It uses the mobile light-theme
+palette and offline system fonts. Its six layers distinguish interfaces, hosts,
+the shared Harness, adapters, execution and persistence. The older
+`architecture-full-*` figures remain detailed references for the terminal core.
+
 | File family | Purpose |
 | --- | --- |
 | `runweft-banner.html` / `.svg` | Original Runweft wordmark, woven mark and README banner. |
-| `architecture-full-{en,zh-CN,ja}.html` / `.svg` | Complete capability map: 22 components, four layers, task cycle and source-module labels. This is the default README image. |
+| `architecture-full-{en,zh-CN,ja}.html` / `.svg` | Complete capability map: 22 components, four layers, task cycle and source-module labels. Detailed terminal-core reference. |
 | `architecture-{en,zh-CN,ja}.html` / `.svg` | Compact nine-block overview, linked as a secondary view. |
-| `terminal-report-demo.png` | Real CLI stdout/stderr replayed in xterm.js and captured; fixture and original terminal text live in `examples/report-demo/`. |
+| `terminal-report-demo.png` | Direct native Windows Terminal capture of an interactive model-driven task; inputs and committed-event transcript live in `examples/report-demo/`. |
 | `icons/` | Local technology marks, notices and a hash/source inventory. |
 
 The HTML files are self-contained editable figures; SVG exports contain the figure only, with accessible titles/descriptions and namespaced IDs. Logos are embedded as vector paths, not fetched during rendering. No remote fonts or scripts are needed.
