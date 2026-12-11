@@ -27,9 +27,11 @@ Send tasks, review progress and manage your memory from the native app.
 
 ### In the terminal
 
+A compact full-screen conversation with a fixed composer. Each turn keeps its tool calls in one summary; press `Ctrl+O` to inspect the execution history.
+
 A real task in the native terminal TUI: read a CSV, correct a failed script invocation, verify the report and deliver **3 items, total 240**.
 
-<img src="docs/assets/terminal-report-demo.png" alt="Actual CLI output: inspect data, correct an invocation, verify and deliver a report" width="100%">
+<img src="docs/assets/terminal-report-demo.png" alt="Direct Windows Terminal TUI capture: expanded tool history, a real command error and report readback" width="100%">
 
 [Run the example](examples/report-demo) · [Task transcript](examples/report-demo/terminal.txt)
 
@@ -58,7 +60,17 @@ node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js resume SESSION_ID --continue
 ```
 
-Enter submits; Ctrl+C stops work. Use `--no-memory` if your provider does not offer the default embedding model. [Configuration and CLI reference](docs/usage.md)
+Run `node dist/cli/main.js` for the interactive TUI; use `run --prompt-file … --json` for non-interactive automation.
+
+| Action | Shortcut |
+| --- | --- |
+| Send / New line | Enter / Shift+Enter |
+| Expand or collapse tool history | Ctrl+O |
+| Scroll conversation | PageUp / PageDown or mouse wheel |
+| Stop the current task | Ctrl+C |
+| Help / Exit | `/help` / `/exit` |
+
+Send additional guidance while a task runs. Use `--no-memory` if your provider does not offer the default embedding model. [Configuration and CLI reference](docs/usage.md)
 
 ### Personal server
 

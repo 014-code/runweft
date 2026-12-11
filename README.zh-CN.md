@@ -27,9 +27,11 @@ Runweft 是开源、可自托管的个人 Agent。配置自己的模型 API Key�
 
 ### 在终端中执行
 
+紧凑的全屏对话界面，固定输入区；每轮工具调用收在一条摘要中，按 `Ctrl+O` 展开实际执行记录。
+
 原生终端 TUI 的一次真实任务：读取 CSV，修正失败的脚本调用，检查并交付报告，得到 **3 条记录、合计 240**。
 
-<img src="docs/assets/terminal-report-demo.png" alt="真实 CLI 输出：读取数据、修正脚本错误、验证并交付报告" width="100%">
+<img src="docs/assets/terminal-report-demo.png" alt="Windows Terminal 原生 TUI 实拍：展开工具历史，查看真实错误与报告读取结果" width="100%">
 
 [运行这个示例](examples/report-demo) · [任务记录](examples/report-demo/terminal.txt)
 
@@ -58,7 +60,17 @@ node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js resume SESSION_ID --continue
 ```
 
-Enter 提交，Ctrl+C 停止。供应商不支持默认向量模型时，可先用 `--no-memory`。[完整配置与 CLI 用法](docs/usage.md)
+直接运行 `node dist/cli/main.js` 打开交互式 TUI；`run --prompt-file … --json` 用于非交互自动化。
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 发送 / 换行 | Enter / Shift+Enter |
+| 展开或收起工具历史 | Ctrl+O |
+| 滚动对话 | PageUp / PageDown 或鼠标滚轮 |
+| 停止当前任务 | Ctrl+C |
+| 查看帮助 / 退出 | `/help` / `/exit` |
+
+任务运行时仍可输入补充指令。供应商不支持默认向量模型时，可先用 `--no-memory`。[完整配置与 CLI 用法](docs/usage.md)
 
 ### 作为个人服务使用
 

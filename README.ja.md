@@ -27,9 +27,11 @@ Runweft はオープンソースのセルフホスト型パーソナル Agent �
 
 ### ターミナルで実行
 
+入力欄を固定したコンパクトな全画面会話。各ターンのツール呼び出しをまとめ、`Ctrl+O` で実行履歴を展開します。
+
 ネイティブ TUI の実際の実行：CSV を読み、失敗したスクリプト呼び出しを修正し、**3 件、合計 240** のレポートを検証して出力。
 
-<img src="docs/assets/terminal-report-demo.png" alt="実際の CLI 出力：データ確認、呼び出し修正、成果物の検証" width="100%">
+<img src="docs/assets/terminal-report-demo.png" alt="Windows Terminal のネイティブ TUI：実際のツール履歴、エラーとレポート読取" width="100%">
 
 [サンプルを実行](examples/report-demo) · [タスク記録](examples/report-demo/terminal.txt)
 
@@ -58,7 +60,17 @@ node dist/cli/main.js run --prompt-file task.txt --json
 node dist/cli/main.js resume SESSION_ID --continue
 ```
 
-Enter で送信、Ctrl+C で停止。既定の埋め込みモデルに対応しない場合は `--no-memory` を使用できます。[設定と CLI リファレンス](docs/usage.md)
+`node dist/cli/main.js` で対話 TUI を開きます。`run --prompt-file … --json` は非対話の自動化用です。
+
+| 操作 | キー |
+| --- | --- |
+| 送信 / 改行 | Enter / Shift+Enter |
+| ツール履歴の展開 / 折りたたみ | Ctrl+O |
+| 会話スクロール | PageUp / PageDown またはホイール |
+| タスク停止 | Ctrl+C |
+| ヘルプ / 終了 | `/help` / `/exit` |
+
+実行中も追加指示を送信できます。既定の埋め込みモデルに対応しない場合は `--no-memory` を使用できます。[設定と CLI リファレンス](docs/usage.md)
 
 ### パーソナルサーバー
 
