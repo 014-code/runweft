@@ -62,7 +62,7 @@ for(const [locale,t]of Object.entries(texts)){
  art+=label(40,704,t.foot,11,700,blue,'letter-spacing="1.2"')+label(160,704,t.footer,13,400,muted)+'</svg>'
  await html('architecture-'+locale,t.title,art,1280)
 }
-const hero=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 272" role="img" aria-labelledby="runweft-title runweft-desc" ${font}><title id="runweft-title">Runweft</title><desc id="runweft-desc">A terminal agent harness. Bring your key. Keep the thread.</desc><rect x="0" y="0" width="1280" height="272" rx="12" fill="#f0f6fd"/><path d="M972 0V68Q972 96 1000 96H1280M1060 272V208Q1060 176 1092 176H1280M1160 0V40Q1160 64 1184 64H1280" fill="none" stroke="#d5e4f7" stroke-width="14"/>${glyph(68,80,2)}${label(200,136,'Runweft',64,700)}${label(204,176,'Bring your key. Keep the thread.',23,400,muted)}${label(72,234,'TERMINAL AGENT HARNESS',13,600,blue,'letter-spacing="2.4"')}</svg>`
+const hero=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 272" role="img" aria-labelledby="runweft-title runweft-desc" ${font}><title id="runweft-title">Runweft</title><desc id="runweft-desc">A self-hosted personal agent. Your tasks, your machine.</desc><rect x="0" y="0" width="1280" height="272" rx="12" fill="#f0f6fd"/><path d="M972 0V68Q972 96 1000 96H1280M1060 272V208Q1060 176 1092 176H1280M1160 0V40Q1160 64 1184 64H1280" fill="none" stroke="#d5e4f7" stroke-width="14"/>${glyph(68,80,2)}${label(200,136,'Runweft',64,700)}${label(204,176,'Your tasks. Your machine.',23,400,muted)}${label(72,234,'SELF-HOSTED PERSONAL AGENT',13,600,blue,'letter-spacing="2.4"')}</svg>`
 await html('runweft-banner','Runweft',hero,1280)
 console.log('Generated self-contained diagram HTML in docs/assets; export the figures to SVG for README embedding.')
 

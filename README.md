@@ -19,6 +19,14 @@ Runweft is an open-source, self-hosted personal agent. Bring your model API key 
 
 ## See it run
 
+### On your phone
+
+Send tasks, review progress and manage your memory from the native app.
+
+<img src="docs/assets/mobile-preview.png" alt="Runweft Android app: editable speech draft and saved memory with sources" width="100%">
+
+### In the terminal
+
 A real terminal task: read a CSV, correct a failed script invocation, verify the report and deliver **3 items, total 240**.
 
 <img src="docs/assets/terminal-report-demo.png" alt="Actual CLI output: inspect data, correct an invocation, verify and deliver a report" width="100%">
@@ -86,9 +94,9 @@ flowchart LR
   Service --> State[(Sessions · Workspaces · Deliveries)]
 ```
 
-<img src="docs/assets/architecture-full-en.svg" alt="Complete Agent core architecture" width="100%">
 
-[Architecture reference](docs/architecture.md) · [Full-size core diagram](docs/assets/architecture-full-en.svg)
+
+[Architecture reference](docs/architecture.md)
 
 ## Environments
 

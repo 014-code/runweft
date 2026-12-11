@@ -19,6 +19,14 @@ Runweft はオープンソースのセルフホスト型パーソナル Agent �
 
 ## 実行例
 
+### スマートフォンで続ける
+
+ネイティブアプリからタスクを依頼し、進捗と長期記憶を確認できます。
+
+<img src="docs/assets/mobile-preview.png" alt="Runweft Android：音声の下書きと出典付き記憶" width="100%">
+
+### ターミナルで実行
+
 実際の実行：CSV を読み、失敗したスクリプト呼び出しを修正し、**3 件、合計 240** のレポートを検証して出力。
 
 <img src="docs/assets/terminal-report-demo.png" alt="実際の CLI 出力：データ確認、呼び出し修正、成果物の検証" width="100%">
@@ -86,9 +94,9 @@ flowchart LR
   Service --> State[(Sessions · Workspaces · Deliveries)]
 ```
 
-<img src="docs/assets/architecture-full-ja.svg" alt="Agent コアの全体構成" width="100%">
 
-[アーキテクチャ詳細](docs/architecture.md) · [拡大図](docs/assets/architecture-full-ja.svg)
+
+[アーキテクチャ詳細](docs/architecture.md)
 
 ## 動作環境
 

@@ -19,6 +19,14 @@ Runweft 是开源、可自托管的个人 Agent。配置自己的模型 API Key�
 
 ## 看它执行
 
+### 在手机上继续
+
+在原生 App 中交办任务、查看进度、管理自己的记忆。
+
+<img src="docs/assets/mobile-preview.png" alt="Runweft Android：语音转写草稿、长期记忆与来源" width="100%">
+
+### 在终端中执行
+
 一次真实终端任务：读取 CSV，修正失败的脚本调用，检查并交付报告，得到 **3 条记录、合计 240**。
 
 <img src="docs/assets/terminal-report-demo.png" alt="真实 CLI 输出：读取数据、修正脚本错误、验证并交付报告" width="100%">
@@ -86,9 +94,9 @@ flowchart LR
   Service --> State[(Sessions · Workspaces · Deliveries)]
 ```
 
-<img src="docs/assets/architecture-full-zh-CN.svg" alt="Agent 内核完整能力架构" width="100%">
 
-[完整架构说明](docs/architecture.md) · [放大内核架构图](docs/assets/architecture-full-zh-CN.svg)
+
+[完整架构说明](docs/architecture.md)
 
 ## 运行环境
 
